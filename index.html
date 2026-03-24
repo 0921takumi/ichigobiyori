@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>ICHIGO BIYORI FC — Meeting Tool v4</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lucide/0.263.1/umd/lucide.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --primary:#1E3A5F;--primary-l:#EDF2F7;--primary-d:#0F2440;
+  --navy:#1a1a2e;--dark2:#2d2d44;
+  --accent:#E8553D;--accent-l:#FFF0ED;
+  --green:#2E7D32;--green-l:#E8F5E9;
+  --gold:#E65100;--gold-l:#FFF3E0;
+  --white:#FFF;--gray-h:#F8F9FA;--gray-s:#DEE2E6;--gray-t:#6C757D;--gray-b:#E9ECEF;
+  --black:#212529;--bg:#F5F5F5;
+  --sidebar-w:230px;
+}
+html{font-size:16px;overflow-x:hidden}
+body{font-family:'Noto Sans JP',sans-serif;background:var(--bg);color:var(--black);display:flex;min-height:100vh;max-width:100vw;overflow-x:hidden}
+.sidebar{width:var(--sidebar-w);background:linear-gradient(180deg,#1a1a2e,#16213e);position:fixed;top:0;left:0;bottom:0;display:flex;flex-direction:column;z-index:100}
+.sb-head{padding:20px 18px 16px;border-bottom:1px solid rgba(30,58,95,.3)}
+.sb-head h1{font-size:15px;font-weight:900;color:var(--accent);letter-spacing:.3px}
+.sb-head p{font-size:11px;color:#7a7a9a;margin-top:4px}
+.sb-nav{flex:1;overflow-y:auto;padding:8px 0}
+.sb-nav a{display:flex;align-items:center;gap:11px;padding:11px 18px;color:#8a8aaa;font-size:13.5px;font-weight:500;text-decoration:none;border-left:3px solid transparent;transition:all .12s}
+.sb-nav a:hover{background:rgba(30,58,95,.15);color:#fff}
+.sb-nav a.active{background:rgba(232,85,61,.15);color:var(--accent);border-left-color:var(--accent);font-weight:700}
+.sb-nav a i{width:18px;height:18px;opacity:.7;flex-shrink:0}
+.sb-nav a.active i{opacity:1}
+.sb-nav .divider{height:1px;background:rgba(255,255,255,.06);margin:8px 18px}
+.sb-foot{padding:12px 18px;border-top:1px solid rgba(255,255,255,.06);font-size:10px;color:#5a5a7a}
+.main{margin-left:var(--sidebar-w);flex:1;padding:24px 32px 48px}
+.page{display:none;animation:fi .25s ease}.page.active{display:block}
+@keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.ph{display:flex;align-items:flex-start;gap:16px;margin-bottom:22px}
+.ph-icon{width:50px;height:50px;background:linear-gradient(135deg,var(--primary),var(--primary-d));border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ph-icon i{color:#fff;width:26px;height:26px}
+.ph-text h2{font-size:24px;font-weight:900;color:var(--navy)}
+.ph-text p{font-size:13px;color:var(--gray-t);margin-top:3px}
+.sec{margin-bottom:22px}
+.sec-title{display:flex;align-items:center;gap:9px;background:var(--dark2);color:#fff;font-size:14px;font-weight:700;padding:9px 16px;border-radius:6px 6px 0 0}
+.sec-title i{width:16px;height:16px;color:var(--accent)}
+table.dt{width:100%;border-collapse:collapse;font-size:14px;border-radius:0 0 6px 6px;overflow:hidden}
+table.dt th{background:var(--navy);color:#fff;padding:10px 12px;font-weight:700;text-align:center;font-size:13px}
+table.dt th.l{text-align:left}
+table.dt td{padding:9px 12px;border-bottom:1px solid var(--gray-b);vertical-align:middle}
+table.dt tr:nth-child(even) td{background:var(--gray-h)}
+table.dt .cat td{background:var(--dark2)!important;color:#fff;font-weight:700;font-size:13px;padding:7px 12px}
+table.dt .total td{background:var(--navy)!important;color:#fff!important;font-weight:700;font-size:15px}
+table.dt .hl td{background:var(--primary)!important;color:#fff!important;font-weight:700;font-size:15px}
+table.dt .sub td{background:var(--dark2)!important;color:#fff!important;font-weight:700}
+table.dt td.c{text-align:center}
+table.dt td.b{font-weight:700}
+table.dt td.red{color:var(--accent);font-weight:700}
+table.dt .ichigo{background:var(--primary-l)!important}
+input.ci{width:100%;border:1px solid transparent;background:transparent;font-family:'Noto Sans JP',sans-serif;font-size:15px;color:var(--accent);font-weight:700;text-align:right;padding:4px 8px;border-radius:5px;outline:none;transition:all .12s}
+input.ci:hover{background:rgba(30,58,95,.04);border-color:var(--gray-s)}
+input.ci:focus{background:rgba(30,58,95,.08);border-color:var(--primary)}
+.cv{font-size:14px;font-weight:700;text-align:right;color:var(--black)}
+.ct{font-size:16px;font-weight:900;text-align:right}
+.pos{color:var(--green)}.neg{color:var(--accent)}
+table.dt .hl td .ct,table.dt .hl .ct,table.dt .hl td{color:#fff!important}
+table.dt .sub td .ct,table.dt .sub .ct,table.dt .sub td{color:#fff!important}
+table.dt .hl .pos,table.dt .hl .neg{color:#fff!important}
+table.dt .sub .pos,table.dt .sub .neg{color:#fff!important}
+.toggle-wrap{display:flex;align-items:center;gap:8px}
+.toggle-wrap .tl{font-size:12px;color:var(--gray-t)}
+.toggle{position:relative;width:42px;height:22px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0}
+.toggle .slider{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background:var(--gray-s);border-radius:22px;transition:.2s}
+.toggle .slider::before{content:'';position:absolute;height:16px;width:16px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.2s}
+.toggle input:checked+.slider{background:var(--primary)}
+.toggle input:checked+.slider::before{transform:translateX(20px)}
+.opt-section{border:2px dashed var(--gray-s);border-radius:8px;padding:8px 0;margin-top:2px;transition:opacity .2s}
+.opt-section.off{opacity:.4}
+.opt-section .opt-label{display:flex;align-items:center;gap:10px;padding:4px 12px;margin-bottom:4px;font-size:12px;font-weight:700;color:var(--gold)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-bottom:18px}
+.card{background:#fff;border:1px solid var(--gray-b);border-radius:10px;padding:16px 18px;border-left:4px solid var(--primary);transition:box-shadow .15s}
+.card:hover{box-shadow:0 3px 14px rgba(0,0,0,.07)}
+.card-head{display:flex;align-items:center;gap:9px;margin-bottom:8px}
+.card-head i{width:18px;height:18px;color:var(--primary)}
+.card-head h3{font-size:14px;font-weight:700;color:var(--navy)}
+.card p{font-size:13px;color:var(--gray-t);line-height:1.7}
+.card .price{font-size:20px;font-weight:900;color:var(--accent);margin:5px 0}
+.gold{color:var(--gold);font-weight:700;font-size:12px}
+.memo-box{background:#fff;border:1px solid var(--gray-b);border-radius:10px;padding:16px 18px;margin-top:16px}
+.memo-box .memo-head{display:flex;align-items:center;gap:9px;margin-bottom:10px}
+.memo-box .memo-head i{width:16px;height:16px;color:var(--primary)}
+.memo-box .memo-head span{font-size:13px;font-weight:700;color:var(--navy)}
+.memo-row{display:flex;gap:10px}
+.memo-row textarea{flex:1;min-height:55px;border:1px solid var(--gray-b);border-radius:8px;padding:10px 12px;font-family:'Noto Sans JP',sans-serif;font-size:13px;resize:vertical;outline:none}
+.memo-row textarea:focus{border-color:var(--primary)}
+.memo-btn{background:var(--primary);color:#fff;border:none;border-radius:8px;padding:10px 16px;font-family:'Noto Sans JP',sans-serif;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:5px}
+.memo-btn:hover{background:var(--primary-d)}
+.memo-btn i{width:14px;height:14px}
+.minutes-item{background:#fff;border:1px solid var(--gray-b);border-radius:10px;padding:14px 18px;margin-bottom:10px;display:flex;gap:14px}
+.mi-meta{flex-shrink:0;min-width:110px}.mi-page{font-size:12px;font-weight:700;color:var(--primary)}.mi-time{font-size:11px;color:var(--gray-t)}.mi-text{font-size:13px;line-height:1.7;white-space:pre-wrap}
+.minutes-empty{text-align:center;padding:48px;color:var(--gray-t);font-size:14px}
+.export-btn{background:var(--navy);color:#fff;border:none;border-radius:8px;padding:12px 22px;font-family:'Noto Sans JP',sans-serif;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:7px}.export-btn:hover{background:var(--dark2)}
+textarea.ea{width:100%;min-height:60px;border:1px solid var(--gray-b);border-radius:8px;padding:10px 12px;font-family:'Noto Sans JP',sans-serif;font-size:13px;resize:vertical;outline:none}textarea.ea:focus{border-color:var(--primary)}
+.note-sm{font-size:11px;color:var(--gray-t);margin-top:8px}
+/* Hero */
+.hero{background:linear-gradient(135deg,#0F2440 0%,#1E3A5F 40%,#2C5282 100%);border-radius:16px;padding:36px 40px;margin-bottom:24px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-60px;right:-60px;width:200px;height:200px;background:radial-gradient(circle,rgba(232,85,61,.25),transparent 70%);border-radius:50%}
+.hero::after{content:'';position:absolute;top:20px;right:30px;font-size:64px;opacity:.15}
+.hero-badge{display:inline-block;background:var(--accent);color:#fff;font-size:11px;font-weight:700;padding:4px 14px;border-radius:20px;letter-spacing:.5px;margin-bottom:14px}
+.hero h2{font-size:28px;font-weight:900;color:#fff;margin-bottom:6px;line-height:1.3}
+.hero h2 span{color:var(--accent);display:inline}
+.hero .hero-sub{font-size:14px;color:#9a9ab0;margin-bottom:20px}
+.hero-kpis{display:flex;gap:24px;flex-wrap:wrap}
+.hero-kpi{text-align:center;min-width:100px}
+.hero-kpi .hk-val{font-size:32px;font-weight:900;color:#fff;line-height:1.1}
+.hero-kpi .hk-val small{font-size:16px;font-weight:700;color:var(--accent)}
+.hero-kpi .hk-label{font-size:11px;color:var(--accent);font-weight:700;letter-spacing:.5px;margin-top:4px}
+.hero-kpi .hk-note{font-size:10px;color:#7a7a9a;margin-top:2px}
+.hero-divider{width:1px;background:rgba(255,255,255,.12);margin:0 4px}
+.strength-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px}
+.str-card{background:#fff;border-radius:14px;padding:24px 20px;text-align:center;border-top:4px solid var(--primary);position:relative;transition:transform .15s,box-shadow .15s}
+.str-card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,.08)}
+.str-card .str-icon{width:56px;height:56px;background:var(--primary-l);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:26px}
+.str-card h4{font-size:16px;font-weight:900;color:var(--navy);margin-bottom:6px}
+.str-card p{font-size:12px;color:var(--gray-t);line-height:1.6}
+.str-card .str-badge{position:absolute;top:12px;right:12px;background:var(--accent);color:#fff;font-size:10px;font-weight:700;padding:2px 10px;border-radius:20px}
+.royalty-visual{background:#fff;border:1px solid var(--gray-b);border-radius:14px;padding:24px;margin-bottom:24px}
+.royalty-visual h3{font-size:16px;font-weight:900;color:var(--navy);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.step-chart{display:flex;align-items:flex-end;gap:16px;height:140px;padding:0 20px}
+.step-bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.step-bar .sb-bar{width:100%;border-radius:8px 8px 0 0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:18px}
+.step-bar .sb-range{font-size:11px;color:var(--gray-t);margin-top:8px;text-align:center;font-weight:700}
+.step-bar .sb-label{font-size:10px;color:var(--gray-t);margin-top:2px;text-align:center}
+.timeline{display:flex;align-items:flex-start;gap:0;margin-bottom:24px;position:relative;padding:0 10px}
+.tl-step{flex:1;text-align:center;position:relative}
+.tl-step::before{content:'';position:absolute;top:20px;left:50%;right:-50%;height:3px;background:var(--gray-s);z-index:0}
+.tl-step:last-child::before{display:none}
+.tl-dot{width:42px;height:42px;background:var(--primary);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;position:relative;z-index:1;font-size:18px;color:#fff;font-weight:900;border:3px solid var(--primary-l)}
+.tl-title{font-size:13px;font-weight:700;color:var(--navy)}
+.tl-desc{font-size:11px;color:var(--gray-t);margin-top:3px}
+.tl-time{font-size:10px;color:var(--accent);font-weight:700;margin-top:4px}
+/* P2 Support table */
+.sup-tbl{width:100%;border-collapse:collapse;font-size:13px}
+.sup-tbl th{background:var(--primary);color:#fff;padding:10px 14px;text-align:left;font-size:13px}
+.sup-tbl td{padding:10px 14px;border-bottom:1px solid var(--gray-b);vertical-align:top}
+.sup-tbl tr:nth-child(even) td{background:var(--gray-h)}
+.sup-tbl .sup-cat{background:var(--primary-l);font-weight:700;font-size:13px;color:var(--primary)}
+.sup-price{font-weight:900;color:var(--accent);white-space:nowrap}
+/* P8 Creative */
+.wire-frame{background:#fff;border:2px solid var(--gray-s);border-radius:12px;overflow:hidden;margin-bottom:18px}
+.wire-section{padding:14px 18px;border-bottom:1px solid var(--gray-b);display:flex;align-items:center;gap:14px;transition:background .12s}
+.wire-section:hover{background:var(--gray-h)}
+.wire-section:last-child{border-bottom:none}
+.wire-num{width:32px;height:32px;background:var(--primary);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;flex-shrink:0}
+.wire-content h4{font-size:14px;font-weight:700;color:var(--navy);margin-bottom:2px}
+.wire-content p{font-size:12px;color:var(--gray-t)}
+.funnel{display:flex;flex-direction:column;align-items:center;gap:0;margin-bottom:18px}
+.funnel-step{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px;text-align:center;padding:12px 0}
+.funnel-step .fl{font-size:11px;font-weight:400;opacity:.85;margin-left:8px}
+.funnel-arrow{color:var(--gray-s);font-size:18px;line-height:1}
+.persona-card{background:linear-gradient(135deg,var(--navy),var(--dark2));border-radius:12px;padding:20px;color:#fff;display:flex;gap:18px}
+.persona-avatar{width:64px;height:64px;background:var(--primary);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0}
+.persona-info h4{font-size:16px;font-weight:900;margin-bottom:6px}
+.persona-info .persona-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.persona-info .persona-tags span{background:rgba(30,58,95,.4);padding:3px 10px;border-radius:20px;font-size:11px;font-weight:500}
+.persona-info p{font-size:12px;color:#aaa;line-height:1.6}
+.image-board{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.ib-card{background:#fff;border:1px solid var(--gray-b);border-radius:10px;padding:14px;text-align:center;border-top:4px solid var(--primary)}
+.ib-card .ib-icon{font-size:32px;margin-bottom:8px}
+.ib-card h4{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:4px}
+.ib-card p{font-size:11px;color:var(--gray-t);line-height:1.5}
+/* Hamburger & overlay (hidden on desktop) */
+.hamburger{display:none;position:fixed;top:env(safe-area-inset-top,8px);left:10px;z-index:200;height:36px;padding:0 12px;background:var(--navy);border:none;border-radius:8px;color:#fff;cursor:pointer;align-items:center;justify-content:center;gap:5px;box-shadow:0 2px 8px rgba(0,0,0,.3);font-family:'Noto Sans JP',sans-serif;font-size:11px;font-weight:700;letter-spacing:.5px}
+.hamburger i{width:18px;height:18px}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:90}
+.overlay.show{display:block}
+
+@media print{.sidebar{display:none}.main{margin-left:0}.hamburger{display:none}}
+
+@media(max-width:768px){
+  .hamburger{display:flex}
+  .sidebar{transform:translateX(-100%);transition:transform .25s ease;z-index:150;width:260px}
+  .sidebar.open{transform:translateX(0)}
+  .main{margin-left:0;padding:52px 10px 28px;max-width:100vw;overflow-x:hidden}
+
+  /* Typography */
+  .ph{gap:10px;margin-bottom:16px}
+  .ph-icon{width:40px;height:40px;border-radius:10px}
+  .ph-icon i{width:20px;height:20px}
+  .ph-text h2{font-size:18px}
+  .ph-text p{font-size:12px}
+
+  /* Hero */
+  .hero{padding:20px 16px;border-radius:10px;word-break:break-all}
+  .hero::after{font-size:40px;top:10px;right:14px}
+  .hero-badge{font-size:10px;padding:3px 10px;margin-bottom:10px}
+  .hero h2{font-size:19px;margin-bottom:4px}
+  .hero .hero-sub{font-size:12px;margin-bottom:14px}
+  .hero-kpis{gap:8px;justify-content:space-between}
+  .hero-kpi{min-width:auto;flex:1}
+  .hero-kpi .hk-val{font-size:20px}
+  .hero-kpi .hk-val small{font-size:11px}
+  .hero-kpi .hk-label{font-size:9px;margin-top:2px}
+  .hero-kpi .hk-note{font-size:9px}
+  .hero-divider{display:none}
+
+  /* Strength cards */
+  .strength-grid{grid-template-columns:1fr;gap:10px;margin-bottom:16px}
+  .str-card{padding:16px 14px}
+  .str-card .str-icon{width:44px;height:44px;font-size:22px;margin-bottom:8px}
+  .str-card h4{font-size:14px}
+  .str-card p{font-size:11px}
+  .str-card .str-badge{font-size:9px;padding:2px 8px}
+
+  /* Royalty chart */
+  .royalty-visual{padding:16px}
+  .royalty-visual h3{font-size:14px}
+  .step-chart{height:auto;flex-direction:column;align-items:stretch;padding:0;gap:8px}
+  .step-bar{flex-direction:row;align-items:center;gap:10px}
+  .step-bar .sb-bar{width:auto;min-width:90px;height:36px!important;border-radius:6px;flex-shrink:0;font-size:14px}
+  .step-bar .sb-range{font-size:10px;margin:0}
+  .step-bar .sb-label{font-size:9px;margin:0}
+
+  /* Timeline */
+  .timeline{flex-direction:column;gap:4px;padding:0}
+  .tl-step::before{display:none}
+  .tl-step{display:flex;align-items:center;gap:10px;text-align:left}
+  .tl-dot{margin:0;flex-shrink:0;width:34px;height:34px;font-size:14px;border-width:2px}
+  .tl-title{font-size:12px}
+  .tl-desc{font-size:10px}
+  .tl-time{font-size:9px;margin-top:2px}
+
+  /* Tables - horizontal scroll with content wrapping */
+  table.dt{font-size:11px;display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  table.dt th{padding:6px 8px;font-size:10px;min-width:65px;white-space:nowrap}
+  table.dt td{padding:6px 8px;min-width:65px;font-size:11px;white-space:normal;max-width:160px}
+  table.dt td.b{white-space:nowrap}
+  table.dt td.c{white-space:nowrap}
+  table.dt th.l{min-width:80px}
+  table.dt .cv{font-size:11px}
+  table.dt .ct{font-size:12px}
+  table.sup-tbl{font-size:11px;display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .sup-tbl th{padding:6px 8px;min-width:80px;font-size:11px;white-space:nowrap}
+  .sup-tbl td{padding:6px 8px;min-width:80px;font-size:11px;white-space:normal;max-width:180px}
+  .sup-price{font-size:11px;white-space:nowrap}
+
+  /* Sections */
+  .page{max-width:100%;overflow-x:hidden}
+  .sec{margin-bottom:14px;max-width:100%;overflow-x:auto}
+  .sec-title{font-size:12px;padding:7px 10px}
+  .cards{grid-template-columns:1fr;gap:8px}
+  .card{padding:10px 12px}
+  .card-head h3{font-size:12px}
+  .card p{font-size:11px;line-height:1.5}
+  .card .price{font-size:15px}
+
+  /* Image board */
+  .image-board{grid-template-columns:1fr 1fr;gap:8px}
+  .ib-card{padding:10px}
+  .ib-card .ib-icon{font-size:24px;margin-bottom:6px}
+  .ib-card h4{font-size:11px}
+  .ib-card p{font-size:10px}
+
+  /* Persona */
+  .persona-card{flex-direction:column;gap:10px;padding:12px}
+  .persona-avatar{width:40px;height:40px;font-size:18px}
+  .persona-info h4{font-size:13px}
+  .persona-info .persona-tags span{font-size:9px;padding:2px 7px}
+  .persona-info p{font-size:10px}
+
+  /* Funnel */
+  .funnel-step{font-size:10px;padding:8px 5px}
+  .funnel-step .fl{display:block;margin:2px 0 0;font-size:9px}
+
+  /* Wire frame */
+  .wire-frame{margin-bottom:10px}
+  .wire-section{padding:8px 10px;gap:8px}
+  .wire-num{width:24px;height:24px;font-size:10px}
+  .wire-content h4{font-size:12px}
+  .wire-content p{font-size:10px}
+
+  /* Toggle sections */
+  .opt-section{padding:4px 0}
+  .opt-section .opt-label{font-size:10px;padding:2px 8px}
+
+  /* Memo */
+  .memo-box{padding:10px 12px;margin-top:10px}
+  .memo-box .memo-head span{font-size:11px}
+  .memo-row{flex-direction:column;gap:6px}
+  .memo-row textarea{font-size:11px;min-height:44px;padding:8px 10px}
+  .memo-btn{width:100%;justify-content:center;font-size:11px;padding:8px 12px}
+
+  /* Input */
+  input.ci{font-size:12px;padding:4px 5px}
+  #dep-val{font-size:12px!important}
+  #dep-months{font-size:11px!important;width:36px!important}
+
+  /* Note */
+  .note-sm{font-size:9px}
+
+  /* Gold badges */
+  .gold{font-size:10px}
+}
+</style>
+</head>
+<body>
+<nav class="sidebar" id="sidebar"><div class="sb-head"><h1>ICHIGO BIYORI FC</h1><p>Meeting Tool v4 — 2026.3.23</p></div><div class="sb-nav" id="nav"><a href="#" data-page="pkg" class="active"><i data-lucide="package"></i>パッケージ概要</a><a href="#" data-page="support"><i data-lucide="shield-check"></i>サポート内容</a><div class="divider"></div><a href="#" data-page="store-pl"><i data-lucide="calculator"></i>加盟店PL</a><a href="#" data-page="hq-pl"><i data-lucide="building-2"></i>本部PL</a><a href="#" data-page="mkt"><i data-lucide="megaphone"></i>加盟店開発マーケ</a><div class="divider"></div><a href="#" data-page="comp-init"><i data-lucide="scale"></i>競合比較（初期）</a><a href="#" data-page="comp-monthly"><i data-lucide="bar-chart-3"></i>競合比較（月次）</a><div class="divider"></div><a href="#" data-page="creative"><i data-lucide="palette"></i>クリエイティブ戦略</a><a href="#" data-page="minutes"><i data-lucide="clipboard-list"></i>議事録</a></div><div class="sb-foot"><i data-lucide="lock" style="width:12px;height:12px"></i> CONFIDENTIAL</div></nav>
+<div class="overlay" id="overlay"></div>
+<button class="hamburger" id="hamburger"><i data-lucide="menu"></i>MENU</button>
+<div class="main">
+
+<!-- P1 パッケージ -->
+<div class="page active" id="page-pkg">
+<div class="hero">
+  <div class="hero-badge">FRANCHISE PACKAGE 2026</div>
+  <h2>ICHIGO BIYORI <span>FC加盟パッケージ</span></h2>
+  <div class="hero-sub">在庫リスク最小化 × ステップ制ロイヤリティ × SaaS経営管理 — 買取業界の新スタンダード</div>
+  <div class="hero-kpis">
+    <div class="hero-kpi"><div class="hk-val">¥2<small>M</small></div><div class="hk-label">加盟金</div><div class="hk-note">研修費込み</div></div>
+    <div class="hero-divider"></div>
+    <div class="hero-kpi"><div class="hk-val">¥150<small>K〜</small></div><div class="hk-label">ロイヤリティ</div><div class="hk-note">業界初ステップ制</div></div>
+    <div class="hero-divider"></div>
+    <div class="hero-kpi"><div class="hk-val">最小<small>化</small></div><div class="hk-label">在庫リスク</div><div class="hk-note">基本本部買取</div></div>
+    <div class="hero-divider"></div>
+    <div class="hero-kpi"><div class="hk-val">3<small>年</small></div><div class="hk-label">契約期間</div><div class="hk-note">自動更新</div></div>
+    <div class="hero-divider"></div>
+    <div class="hero-kpi"><div class="hk-val">1.5<small>km〜</small></div><div class="hk-label">商圏保護</div><div class="hk-note">エリア独占</div></div>
+  </div>
+</div>
+<div class="strength-grid">
+  <div class="str-card"><div class="str-badge">最大の差別化</div><div class="str-icon">🛡️</div><h4>在庫リスク最小化</h4><p>買取商品は基本的に本部が買い取り。¥1,000,000以下は写真査定で即現金化。買取不可品も不用品回収サービスで処分可能。</p></div>
+  <div class="str-card"><div class="str-badge">業界初</div><div class="str-icon">📊</div><h4>ステップ制ロイヤリティ</h4><p>月商に応じた3段階の定額制。売上が伸びるほど利益率が上がる設計。</p></div>
+  <div class="str-card"><div class="str-badge">独自開発</div><div class="str-icon">💻</div><h4>SaaS + KPI管理</h4><p>KPIダッシュボード・流入別分析・買いこぼし管理まで一元化。月¥50,000で実現。</p></div>
+</div>
+<div class="royalty-visual">
+  <h3><i data-lucide="trending-up" style="width:20px;height:20px;color:var(--accent)"></i> ロイヤリティ — ステップ制の仕組み</h3>
+  <div class="step-chart">
+    <div class="step-bar"><div class="sb-bar" style="height:60px;background:linear-gradient(180deg,var(--accent),var(--primary))">¥150,000</div><div class="sb-range">〜¥10,000,000</div><div class="sb-label">月商</div></div>
+    <div class="step-bar"><div class="sb-bar" style="height:90px;background:linear-gradient(180deg,#D06040,#1E3A5F)">¥200,000</div><div class="sb-range">¥10,000,001〜¥15,000,000</div><div class="sb-label">月商</div></div>
+    <div class="step-bar"><div class="sb-bar" style="height:120px;background:linear-gradient(180deg,#1E3A5F,#0F2440)">¥250,000</div><div class="sb-range">¥15,000,001〜</div><div class="sb-label">月商</div></div>
+  </div>
+  <p class="note-sm" style="margin-top:14px">※%制ではなく定額制のため、月商が伸びるほど実質ロイヤリティ率が下がる。月商¥20,000,000なら実質1.25%。</p>
+</div>
+<div class="sec"><div class="sec-title"><i data-lucide="list-checks"></i>加盟条件一覧</div><table class="dt"><tr><th class="l" style="width:25%">項目</th><th style="width:35%">条件</th><th>備考</th></tr>
+<tr><td class="b">加盟金</td><td class="c red">¥2,000,000</td><td><span class="gold">★中筋さん調整可能</span></td></tr>
+<tr><td class="b">ロイヤリティ</td><td class="c red">ステップ制（3段階）</td><td>〜¥10M→¥150,000 / 〜¥15M→¥200,000 / ¥15M超→¥250,000</td></tr>
+<tr><td class="b">SaaS利用料</td><td class="c">¥50,000/月（確定）</td><td><span class="gold">★中筋さん調整可能</span></td></tr>
+<tr><td class="b">保証</td><td class="c">¥1,000,000以下は本部保証</td><td>写真査定で即買取。超過分は預かり査定</td></tr>
+<tr><td class="b">在庫リスク</td><td class="c red">最小化（基本本部買取）</td><td>買取不可品は不用品回収サービスで処分可能</td></tr>
+<tr><td class="b">契約期間</td><td class="c">3年・自動更新</td><td></td></tr>
+<tr><td class="b">研修費</td><td class="c">加盟金に含む</td><td>買取査定・接客・SaaS操作を網羅</td></tr>
+<tr><td class="b">商圏保護</td><td class="c">主要都市: 人口2万人以上＋半径1.5km<br>その他: 半径3km</td><td></td></tr>
+<tr><td class="b">多店舗優遇</td><td class="c">2店舗目 加盟金▲50%</td><td>10店舗以上でロイヤリティ半額</td></tr>
+</table></div>
+<div class="sec"><div class="sec-title"><i data-lucide="route"></i>開業までの流れ</div>
+<div class="timeline" style="margin-top:16px">
+  <div class="tl-step"><div class="tl-dot">1</div><div class="tl-title">お問い合わせ</div><div class="tl-desc">LP・説明会から</div><div class="tl-time">DAY 1</div></div>
+  <div class="tl-step"><div class="tl-dot">2</div><div class="tl-title">面談・審査</div><div class="tl-desc">事業計画すり合わせ</div><div class="tl-time">WEEK 1-2</div></div>
+  <div class="tl-step"><div class="tl-dot">3</div><div class="tl-title">契約・物件探索</div><div class="tl-desc">本部が物件探索代行</div><div class="tl-time">WEEK 3-6</div></div>
+  <div class="tl-step"><div class="tl-dot">4</div><div class="tl-title">内装工事・研修</div><div class="tl-desc">査定・接客・SaaS研修</div><div class="tl-time">WEEK 6-8</div></div>
+  <div class="tl-step"><div class="tl-dot">5</div><div class="tl-title">開業</div><div class="tl-desc">SV初日同行サポート</div><div class="tl-time">最短2ヶ月</div></div>
+</div></div>
+<div class="memo-box"><div class="memo-head"><i data-lucide="message-square-plus"></i><span>メモ → 議事録に追加</span></div><div class="memo-row"><textarea id="memo-pkg" placeholder="メモ..."></textarea><button class="memo-btn" onclick="addM('パッケージ','memo-pkg')"><i data-lucide="plus"></i>追加</button></div></div></div>
+
+<!-- P2 サポート（v4.2 テーブル形式に改善） -->
+<div class="page" id="page-support"><div class="ph"><div class="ph-icon"><i data-lucide="shield-check"></i></div><div class="ph-text"><h2>加盟店サポート内容</h2><p>開業前・開業後・差別化ポイント</p></div></div>
+<div class="sec"><div class="sec-title"><i data-lucide="rocket"></i>開業前サポート</div>
+<table class="sup-tbl"><tr><th style="width:22%">サポート</th><th style="width:20%">費用</th><th>内容</th></tr>
+<tr><td class="b">物件探索</td><td class="sup-price">¥250,000</td><td>本部が代行。家賃1ヶ月分 <span class="gold">★調整可能</span></td></tr>
+<tr><td class="b">研修</td><td class="sup-price">加盟金に含む</td><td>査定・接客・SaaS操作を網羅。座学＋OJT</td></tr>
+<tr><td class="b">開業支援</td><td class="sup-price">初日無料<br>追加 ¥110,000/日</td><td>SVが現地で立ち上げ支援</td></tr>
+
+</table></div>
+<div class="sec"><div class="sec-title"><i data-lucide="repeat"></i>開業後サポート（月額）</div>
+<table class="sup-tbl"><tr><th style="width:22%">サポート</th><th style="width:20%">月額費用</th><th>内容</th></tr>
+<tr><td class="b">SaaS・KPI管理</td><td class="sup-price">¥50,000/月</td><td>KPIダッシュボード（売上・粗利・営業利益・利益率）、差分分析、流入別来店数、チャネル別KPI（予算/単価/CVR/ROI）、月次予測、新規・リピート割合、買いこぼし管理、取引管理 <span class="gold">★調整可能</span></td></tr>
+<tr><td class="b">コールセンター</td><td class="sup-price">¥100,000/月</td><td>1コール¥660×約5件/日 <span class="gold">★調整可能</span></td></tr>
+<tr><td class="b">不用品回収</td><td class="sup-price">¥30,000/月</td><td>希望者のみ。買取不可品を回収→追加収益源</td></tr>
+<tr><td class="b">WEBマーケ</td><td class="sup-price">¥50,000/月</td><td>ATARAYO見積もり待ち</td></tr>
+</table></div>
+<div class="sec"><div class="sec-title"><i data-lucide="trophy"></i>差別化ポイント</div>
+<table class="sup-tbl"><tr><th style="width:22%">ポイント</th><th style="width:20%">条件</th><th>詳細</th></tr>
+<tr><td class="b">在庫リスク最小化</td><td class="sup-price">基本本部買取</td><td>買取商品は基本的に本部が買い取り。買取不可品は不用品回収サービス（¥30,000/月）で処分可能。</td></tr>
+<tr><td class="b">¥1,000,000保証</td><td class="sup-price">¥1,000,000以下</td><td>写真査定で即買取。¥1,000,000超は預かり査定</td></tr>
+<tr><td class="b">ステップ制ロイヤリティ</td><td class="sup-price">¥150,000〜</td><td>月商〜¥10M→¥150,000 / 〜¥15M→¥200,000 / ¥15M超→¥250,000</td></tr>
+</table></div>
+<div class="memo-box"><div class="memo-head"><i data-lucide="message-square-plus"></i><span>メモ → 議事録に追加</span></div><div class="memo-row"><textarea id="memo-sup" placeholder="メモ..."></textarea><button class="memo-btn" onclick="addM('サポート','memo-sup')"><i data-lucide="plus"></i>追加</button></div></div></div>
+
+<!-- P3 加盟店PL -->
+<div class="page" id="page-store-pl"><div class="ph"><div class="ph-icon"><i data-lucide="calculator"></i></div><div class="ph-text"><h2>加盟店PL（単店シミュレーション）</h2><p>オレンジ色の数字を入力→自動計算。金額は万円単位で入力</p></div></div>
+<div class="sec"><div class="sec-title"><i data-lucide="trending-up"></i>売上・粗利</div><table class="dt"><tr><th class="l" style="width:28%">項目</th><th>低位</th><th>中位</th><th>高位</th></tr>
+<tr><td class="b">月商 <span style="font-size:11px;color:var(--gray-t)">入力:万円</span></td><td><input class="ci" id="r0" type="number" value="600" oninput="sC()"></td><td><input class="ci" id="r1" type="number" value="800" oninput="sC()"></td><td><input class="ci" id="r2" type="number" value="1000" oninput="sC()"></td></tr>
+<tr><td class="b">粗利率（%）</td><td><input class="ci" id="g0" type="number" value="35" oninput="sC()"></td><td><input class="ci" id="g1" type="number" value="35" oninput="sC()"></td><td><input class="ci" id="g2" type="number" value="35" oninput="sC()"></td></tr>
+<tr style="background:var(--gray-h)"><td class="b">粗利</td><td class="cv" id="gp0"></td><td class="cv" id="gp1"></td><td class="cv" id="gp2"></td></tr></table></div>
+
+<div class="sec"><div class="sec-title"><i data-lucide="minus-circle"></i>月次費用 — 固定費</div><table class="dt" id="tbl-fixed"><tr><th class="l" style="width:28%">費目</th><th>低位</th><th>中位</th><th>高位</th></tr>
+<tr><td class="b">家賃</td><td><input class="ci sc" type="number" id="rent0" value="25" oninput="sC()"></td><td><input class="ci sc" type="number" id="rent1" value="25" oninput="sC()"></td><td><input class="ci sc" type="number" id="rent2" value="25" oninput="sC()"></td></tr>
+<tr><td class="b">共益費</td><td><input class="ci sc" type="number" id="caf0" value="2" oninput="sC()"></td><td><input class="ci sc" type="number" id="caf1" value="2" oninput="sC()"></td><td><input class="ci sc" type="number" id="caf2" value="2" oninput="sC()"></td></tr>
+<tr style="background:var(--primary-l)"><td class="b">家賃+共益費 合計</td><td class="cv" id="rentT0"></td><td class="cv" id="rentT1"></td><td class="cv" id="rentT2"></td></tr>
+<tr><td class="b">人件費（オーナー除く1名）</td><td><input class="ci sc" type="number" value="35" oninput="sC()"></td><td><input class="ci sc" type="number" value="35" oninput="sC()"></td><td><input class="ci sc" type="number" value="35" oninput="sC()"></td></tr>
+<tr><td class="b">ロイヤリティ <span style="font-size:11px;color:var(--gray-t)">(自動計算)</span></td><td class="cv" id="ry0"></td><td class="cv" id="ry1"></td><td class="cv" id="ry2"></td></tr>
+<tr><td class="b">SaaS利用料</td><td><input class="ci sc" type="number" value="5" oninput="sC()"></td><td><input class="ci sc" type="number" value="5" oninput="sC()"></td><td><input class="ci sc" type="number" value="5" oninput="sC()"></td></tr>
+</table></div>
+
+<div class="sec"><div class="sec-title"><i data-lucide="trending-down"></i>月次費用 — 変動費</div><table class="dt" id="tbl-variable"><tr><th class="l" style="width:28%">費目</th><th>低位</th><th>中位</th><th>高位</th></tr>
+<tr><td class="b">広告分担金</td><td><input class="ci sc" type="number" value="0" oninput="sC()"></td><td><input class="ci sc" type="number" value="0" oninput="sC()"></td><td><input class="ci sc" type="number" value="0" oninput="sC()"></td></tr>
+<tr><td class="b">WEBマーケ</td><td><input class="ci sc" type="number" value="5" oninput="sC()"></td><td><input class="ci sc" type="number" value="5" oninput="sC()"></td><td><input class="ci sc" type="number" value="5" oninput="sC()"></td></tr>
+<tr><td class="b">チラシ</td><td><input class="ci sc" type="number" value="40" oninput="sC()"></td><td><input class="ci sc" type="number" value="40" oninput="sC()"></td><td><input class="ci sc" type="number" value="40" oninput="sC()"></td></tr>
+<tr><td class="b">タイミー</td><td><input class="ci sc" type="number" value="40" oninput="sC()"></td><td><input class="ci sc" type="number" value="40" oninput="sC()"></td><td><input class="ci sc" type="number" value="40" oninput="sC()"></td></tr>
+<tr><td class="b">水光熱費</td><td><input class="ci sc" type="number" value="2" oninput="sC()"></td><td><input class="ci sc" type="number" value="2" oninput="sC()"></td><td><input class="ci sc" type="number" value="2" oninput="sC()"></td></tr>
+<tr><td class="b">セキュリティ費</td><td><input class="ci sc" type="number" value="1" oninput="sC()"></td><td><input class="ci sc" type="number" value="1" oninput="sC()"></td><td><input class="ci sc" type="number" value="1" oninput="sC()"></td></tr>
+<tr><td class="b">飲み物代</td><td><input class="ci sc" type="number" value="0.5" oninput="sC()"></td><td><input class="ci sc" type="number" value="0.5" oninput="sC()"></td><td><input class="ci sc" type="number" value="0.5" oninput="sC()"></td></tr>
+<tr><td class="b">その他雑費</td><td><input class="ci sc" type="number" value="1.5" oninput="sC()"></td><td><input class="ci sc" type="number" value="1.5" oninput="sC()"></td><td><input class="ci sc" type="number" value="1.5" oninput="sC()"></td></tr>
+</table></div>
+
+<div class="sec"><div class="sec-title"><i data-lucide="settings"></i>月次費用 — オプション</div>
+<div class="opt-section" id="opt-call">
+  <div class="opt-label"><div class="toggle-wrap"><label class="toggle"><input type="checkbox" id="tog-call" checked onchange="sC()"><span class="slider"></span></label><span class="tl">合計に含む</span></div><span>コールセンター</span></div>
+  <table class="dt"><tr><th class="l" style="width:28%">費目</th><th>低位</th><th>中位</th><th>高位</th></tr>
+  <tr><td class="b">コールセンター</td><td><input class="ci oc" type="number" value="10" oninput="sC()"></td><td><input class="ci oc" type="number" value="10" oninput="sC()"></td><td><input class="ci oc" type="number" value="10" oninput="sC()"></td></tr></table>
+</div>
+<div class="opt-section" id="opt-recycle" style="margin-top:8px">
+  <div class="opt-label"><div class="toggle-wrap"><label class="toggle"><input type="checkbox" id="tog-recycle" checked onchange="sC()"><span class="slider"></span></label><span class="tl">合計に含む</span></div><span>不用品回収</span></div>
+  <table class="dt"><tr><th class="l" style="width:28%">費目</th><th>低位</th><th>中位</th><th>高位</th></tr>
+  <tr><td class="b">不用品回収</td><td><input class="ci or" type="number" value="3" oninput="sC()"></td><td><input class="ci or" type="number" value="3" oninput="sC()"></td><td><input class="ci or" type="number" value="3" oninput="sC()"></td></tr></table>
+</div></div>
+
+<div class="sec"><table class="dt"><tr><th class="l" style="width:28%"></th><th>低位</th><th>中位</th><th>高位</th></tr>
+<tr class="sub"><td>費用合計</td><td class="ct" id="tc0"></td><td class="ct" id="tc1"></td><td class="ct" id="tc2"></td></tr></table></div>
+
+<div class="sec"><div class="sec-title"><i data-lucide="circle-dollar-sign"></i>収益</div><table class="dt"><tr><th class="l" style="width:28%">項目</th><th>低位</th><th>中位</th><th>高位</th></tr>
+<tr class="hl"><td>月次営業利益</td><td class="ct" id="sp0"></td><td class="ct" id="sp1"></td><td class="ct" id="sp2"></td></tr>
+<tr><td class="b">年間営業利益</td><td class="cv" id="sa0"></td><td class="cv" id="sa1"></td><td class="cv" id="sa2"></td></tr>
+<tr><td class="b">営業利益率</td><td class="cv" id="sm0"></td><td class="cv" id="sm1"></td><td class="cv" id="sm2"></td></tr>
+<tr style="background:var(--primary-l)"><td class="b">投資回収期間</td><td class="cv" id="pb0"></td><td class="cv" id="pb1"></td><td class="cv" id="pb2"></td></tr></table></div>
+
+<div class="sec"><div class="sec-title"><i data-lucide="wallet"></i>初期投資</div><table class="dt"><tr><th class="l" style="width:35%">費目</th><th style="width:20%">金額 <span style="font-size:11px;font-weight:400">入力:万円</span></th><th>備考</th></tr>
+<tr><td class="b">加盟金</td><td><input class="ci si" type="number" value="200" oninput="sC()"></td><td><span class="gold">★調整可能</span></td></tr>
+<tr><td class="b">物件探索費</td><td><input class="ci si" type="number" value="25" oninput="sC()"></td><td></td></tr>
+<tr><td class="b">礼金</td><td><input class="ci si" type="number" value="0" oninput="sC()"></td><td>ICHIGOはなし</td></tr>
+<tr><td class="b">敷金</td><td><input class="ci si" type="number" value="0" oninput="sC()"></td><td>ICHIGOはなし</td></tr>
+<tr><td class="b">保証金</td><td class="cv" id="dep-val" style="font-size:15px;color:var(--accent);font-weight:900"></td><td><input id="dep-months" type="number" value="10" style="width:44px;font-family:'Noto Sans JP',sans-serif;font-size:13px;font-weight:700;color:var(--accent);text-align:center;border:1px solid var(--gray-s);border-radius:4px;padding:2px;background:transparent" oninput="sC()"><span style="font-size:11px;color:var(--gray-t)"> ヶ月 × 家賃+共益費(中位)</span></td></tr>
+<tr><td class="b">仲介手数料</td><td><input class="ci si" type="number" value="25" oninput="sC()"></td><td></td></tr>
+<tr><td class="b">内外装工事費</td><td><input class="ci si" type="number" value="350" oninput="sC()"></td><td></td></tr>
+<tr><td class="b">什器・備品</td><td><input class="ci si" type="number" value="50" oninput="sC()"></td><td></td></tr>
+<tr><td class="b">古物商許可</td><td><input class="ci si" type="number" value="2" oninput="sC()"></td><td></td></tr>
+<tr><td class="b">運転資金</td><td><input class="ci si" type="number" value="300" oninput="sC()"></td><td></td></tr>
+<tr class="total"><td>合計</td><td class="ct" id="itot" colspan="2"></td></tr></table></div>
+<div class="memo-box"><div class="memo-head"><i data-lucide="message-square-plus"></i><span>メモ → 議事録に追加</span></div><div class="memo-row"><textarea id="memo-spl" placeholder="メモ..."></textarea><button class="memo-btn" onclick="addM('加盟店PL','memo-spl')"><i data-lucide="plus"></i>追加</button></div></div></div>
+
+<!-- P4 本部PL（デフォルトコスト下げて黒字化） -->
+<div class="page" id="page-hq-pl"><div class="ph"><div class="ph-icon"><i data-lucide="building-2"></i></div><div class="ph-text"><h2>本部PL（加盟店数別）</h2><p>コスト入力→損益自動計算</p></div></div>
+<div class="sec"><div class="sec-title"><i data-lucide="trending-up"></i>月次収入</div><table class="dt"><tr><th class="l" style="width:22%">項目</th><th>5店</th><th>10店</th><th>20店</th><th>30店</th><th>50店</th></tr>
+<tr><td class="b">ロイヤリティ(¥150,000×N)</td><td class="cv hr1"></td><td class="cv hr1"></td><td class="cv hr1"></td><td class="cv hr1"></td><td class="cv hr1"></td></tr>
+<tr><td class="b">SaaS(¥50,000×N)</td><td class="cv hr2"></td><td class="cv hr2"></td><td class="cv hr2"></td><td class="cv hr2"></td><td class="cv hr2"></td></tr>
+<tr><td class="b">不用品回収(¥30,000×70%)</td><td class="cv hr3"></td><td class="cv hr3"></td><td class="cv hr3"></td><td class="cv hr3"></td><td class="cv hr3"></td></tr>
+<tr><td class="b">コールセンター(¥100,000×50%)</td><td class="cv hr4"></td><td class="cv hr4"></td><td class="cv hr4"></td><td class="cv hr4"></td><td class="cv hr4"></td></tr>
+<tr><td class="b">WEBマーケ(¥50,000×N)</td><td class="cv hr5"></td><td class="cv hr5"></td><td class="cv hr5"></td><td class="cv hr5"></td><td class="cv hr5"></td></tr>
+<tr class="sub"><td>収入合計</td><td class="ct hrt"></td><td class="ct hrt"></td><td class="ct hrt"></td><td class="ct hrt"></td><td class="ct hrt"></td></tr></table></div>
+<div class="sec"><div class="sec-title"><i data-lucide="minus-circle"></i>月次コスト</div><table class="dt"><tr><th class="l" style="width:22%">項目</th><th>5店</th><th>10店</th><th>20店</th><th>30店</th><th>50店</th></tr>
+<tr><td class="b">本部人件費</td><td><input class="ci hc" type="number" value="100" oninput="hC()"></td><td><input class="ci hc" type="number" value="150" oninput="hC()"></td><td><input class="ci hc" type="number" value="300" oninput="hC()"></td><td><input class="ci hc" type="number" value="450" oninput="hC()"></td><td><input class="ci hc" type="number" value="700" oninput="hC()"></td></tr>
+<tr><td class="b">オフィス家賃</td><td><input class="ci hc" type="number" value="20" oninput="hC()"></td><td><input class="ci hc" type="number" value="30" oninput="hC()"></td><td><input class="ci hc" type="number" value="50" oninput="hC()"></td><td><input class="ci hc" type="number" value="60" oninput="hC()"></td><td><input class="ci hc" type="number" value="80" oninput="hC()"></td></tr>
+<tr><td class="b">SaaS維持・開発</td><td><input class="ci hc" type="number" value="20" oninput="hC()"></td><td><input class="ci hc" type="number" value="30" oninput="hC()"></td><td><input class="ci hc" type="number" value="50" oninput="hC()"></td><td><input class="ci hc" type="number" value="70" oninput="hC()"></td><td><input class="ci hc" type="number" value="100" oninput="hC()"></td></tr>
+<tr><td class="b">広告・マーケ</td><td><input class="ci hc" type="number" value="0" oninput="hC()"></td><td><input class="ci hc" type="number" value="30" oninput="hC()"></td><td><input class="ci hc" type="number" value="80" oninput="hC()"></td><td><input class="ci hc" type="number" value="120" oninput="hC()"></td><td><input class="ci hc" type="number" value="200" oninput="hC()"></td></tr>
+<tr><td class="b">SV人件費</td><td><input class="ci hc" type="number" value="0" oninput="hC()"></td><td><input class="ci hc" type="number" value="30" oninput="hC()"></td><td><input class="ci hc" type="number" value="80" oninput="hC()"></td><td><input class="ci hc" type="number" value="120" oninput="hC()"></td><td><input class="ci hc" type="number" value="200" oninput="hC()"></td></tr>
+<tr><td class="b">その他管理費</td><td><input class="ci hc" type="number" value="10" oninput="hC()"></td><td><input class="ci hc" type="number" value="20" oninput="hC()"></td><td><input class="ci hc" type="number" value="30" oninput="hC()"></td><td><input class="ci hc" type="number" value="40" oninput="hC()"></td><td><input class="ci hc" type="number" value="60" oninput="hC()"></td></tr>
+<tr class="sub"><td>コスト合計</td><td class="ct hct"></td><td class="ct hct"></td><td class="ct hct"></td><td class="ct hct"></td><td class="ct hct"></td></tr></table></div>
+<div class="sec"><div class="sec-title"><i data-lucide="circle-dollar-sign"></i>損益</div><table class="dt"><tr><th class="l" style="width:22%">項目</th><th>5店</th><th>10店</th><th>20店</th><th>30店</th><th>50店</th></tr>
+<tr class="hl"><td>月次営業利益</td><td class="ct hp"></td><td class="ct hp"></td><td class="ct hp"></td><td class="ct hp"></td><td class="ct hp"></td></tr>
+<tr><td class="b">年間営業利益</td><td class="cv ha"></td><td class="cv ha"></td><td class="cv ha"></td><td class="cv ha"></td><td class="cv ha"></td></tr></table></div>
+<div class="memo-box"><div class="memo-head"><i data-lucide="message-square-plus"></i><span>メモ → 議事録に追加</span></div><div class="memo-row"><textarea id="memo-hq" placeholder="メモ..."></textarea><button class="memo-btn" onclick="addM('本部PL','memo-hq')"><i data-lucide="plus"></i>追加</button></div></div></div>
+
+<!-- P5 加盟店開発マーケ（MTG 3/18内容反映） -->
+<div class="page" id="page-mkt"><div class="ph"><div class="ph-icon"><i data-lucide="megaphone"></i></div><div class="ph-text"><h2>加盟店開発マーケティング予算</h2><p>法人ターゲット特化 / CPA目標¥30,000以内 / 年内10店舗獲得</p></div></div>
+
+<div class="sec"><div class="sec-title"><i data-lucide="target"></i>年間目標・前提</div>
+<table class="dt"><tr><th class="l" style="width:40%">項目</th><th>数値</th><th>備考</th></tr>
+<tr><td class="b">年間FC獲得目標</td><td class="c" style="font-weight:900">10店舗（年内）</td><td>知人経由＋広告経由の合計</td></tr>
+<tr><td class="b">必要リード数</td><td class="c">50〜60件/年</td><td>成約率5〜10%想定</td></tr>
+<tr><td class="b">CPA目標</td><td class="c red">¥30,000以内</td><td>本部粗利¥300,000/店から逆算</td></tr>
+<tr><td class="b">年間広告費概算</td><td class="c" style="font-weight:900">¥3,000,000</td><td>CPA¥50,000×60件ベース（上限想定）</td></tr>
+<tr><td class="b">ターゲット</td><td class="c red">法人特化</td><td>0次募集は完全法人ターゲット</td></tr>
+</table></div>
+
+<div class="sec"><div class="sec-title"><i data-lucide="monitor"></i>媒体別予算シミュレーション</div><table class="dt"><tr><th class="l" style="width:24%">媒体</th><th style="width:18%">月額予算</th><th style="width:18%">CPA想定</th><th style="width:14%">月間リード</th><th>備考</th></tr>
+<tr><td class="b">リスティング（Google）</td><td><input class="ci mk" type="number" value="10" oninput="mC()"></td><td><input class="ci mc" type="number" value="30000" oninput="mC()"></td><td class="cv ma"></td><td>「買取 フランチャイズ」等</td></tr>
+<tr><td class="b">リスティング（Microsoft）</td><td><input class="ci mk" type="number" value="5" oninput="mC()"></td><td><input class="ci mc" type="number" value="40000" oninput="mC()"></td><td class="cv ma"></td><td>BtoB層のリーチに有効</td></tr>
+<tr><td class="b">Meta広告（LP経由）</td><td><input class="ci mk" type="number" value="5" oninput="mC()"></td><td><input class="ci mc" type="number" value="20000" oninput="mC()"></td><td class="cv ma"></td><td>リード獲得広告は不使用、LP挟む</td></tr>
+<tr><td class="b">ホワイトペーパー配布</td><td><input class="ci mk" type="number" value="3" oninput="mC()"></td><td><input class="ci mc" type="number" value="10000" oninput="mC()"></td><td class="cv ma"></td><td>CVRフック</td></tr>
+<tr><td class="b">共催ウェビナー</td><td><input class="ci mk" type="number" value="2" oninput="mC()"></td><td><input class="ci mc" type="number" value="50000" oninput="mC()"></td><td class="cv ma"></td><td>専門会社のハウスリード活用</td></tr>
+<tr class="sub"><td>合計</td><td class="ct" id="mtb"></td><td></td><td class="ct" id="mta"></td><td></td></tr></table></div>
+
+<div class="sec"><div class="sec-title"><i data-lucide="list-checks"></i>CV地点設計</div>
+<table class="dt"><tr><th class="l" style="width:30%">CV地点</th><th style="width:20%">優先度</th><th>詳細</th></tr>
+<tr><td class="b">資料ダウンロード</td><td class="c red">◎ 最優先</td><td>ホワイトペーパー / FC資料 → リード獲得</td></tr>
+<tr><td class="b">説明会申込</td><td class="c">◯ 高</td><td>月1〜2回（オン/オフ）、中筋氏メインスピーカー</td></tr>
+<tr><td class="b">担当者から連絡</td><td class="c">◯ 高</td><td>LP内フォーム / 電話 → 中筋氏が対応</td></tr>
+<tr><td class="b">共催ウェビナー</td><td class="c">△ スポット</td><td>FC事業投資テーマで他業種FCと共催</td></tr>
+</table></div>
+
+<div class="sec"><div class="sec-title"><i data-lucide="zap"></i>LP差別化ポイント（MTG合意事項）</div>
+<div class="cards"><div class="card"><div class="card-head"><i data-lucide="cpu"></i><h3>業界初SaaS</h3></div><p>専門性の高い人員を必要としない仕組み。属人性排除・査定自動化・AIコーチング。法人の「長期安定性」訴求に有効。</p></div>
+<div class="card"><div class="card-head"><i data-lucide="repeat"></i><h3>リピーター獲得の仕組み</h3></div><p>何でも買い取れる＋販路あり → 他社は利益品のみ → ICHIGOはリピート確保。SaaS内の顧客管理で訴求可能。</p></div>
+<div class="card"><div class="card-head"><i data-lucide="layout"></i><h3>法人特化型LP</h3></div><p>4月内にLP制作＋広告開始目標。競合に負けないLP → そこから尖らせる。BtoB法人の事業投資視点で構成。</p></div></div></div>
+<div class="memo-box"><div class="memo-head"><i data-lucide="message-square-plus"></i><span>メモ → 議事録に追加</span></div><div class="memo-row"><textarea id="memo-mkt" placeholder="メモ..."></textarea><button class="memo-btn" onclick="addM('加盟店開発マーケ','memo-mkt')"><i data-lucide="plus"></i>追加</button></div></div></div>
+
+<!-- P6 競合初期（入力可能＋自動計算） -->
+<div class="page" id="page-comp-init"><div class="ph"><div class="ph-icon"><i data-lucide="scale"></i></div><div class="ph-text"><h2>競合比較 — 初期費用</h2><p>数値を編集すると合計・差額を自動計算</p></div></div>
+<table class="dt" id="tbl-comp-init"><tr><th class="l" style="width:14%">費目</th><th style="background:var(--primary)">ICHIGO</th><th>買取大吉</th><th>おたからや</th><th>WAKABA</th><th>いくらや</th></tr>
+<tr class="cat"><td colspan="6">【加盟関連】</td></tr>
+<tr><td class="b">加盟金</td><td class="c ichigo"><input class="ci ci6" type="number" value="200" oninput="c6()"></td><td class="c"><input class="ci ci6" type="number" value="220" oninput="c6()"></td><td class="c"><input class="ci ci6" type="number" value="240" oninput="c6()"></td><td class="c"><input class="ci ci6" type="number" value="275" oninput="c6()"></td><td class="c"><input class="ci ci6" type="number" value="220" oninput="c6()"></td></tr>
+<tr><td class="b">研修費</td><td class="c ichigo"><input class="ci ci6" type="number" value="25" oninput="c6()"></td><td class="c"><input class="ci ci6" type="number" value="330" oninput="c6()"></td><td class="c"><input class="ci ci6" type="number" value="0" oninput="c6()"></td><td class="c"><input class="ci ci6" type="number" value="0" oninput="c6()"></td><td class="c"><input class="ci ci6" type="number" value="0" oninput="c6()"></td></tr>
+<tr class="cat"><td colspan="6">【物件取得】</td></tr>
+<tr><td class="b">礼金</td><td class="c ichigo"><input class="ci ci6" type="number" value="0" oninput="c6()"></td><td class="c"><input class="ci ci6" type="number" value="0" oninput="c6()"></td><td class="c"><input class="ci ci6" type="number" value="0" oninput="c6()"></td><td class="c"><input class="ci ci6" type="number" value="0" oninput="c6()"></td><td class="c"><input class="ci ci6" type="number" value="0" oninput="c6()"></td></tr>
+<tr><td class="b">敷金</td><td class="c ichigo"><input class="ci ci6" type="number" value="0" oninput="c6()"></td><td class="c"><input class="ci ci6" type="number" value="0" oninput="c6()"></td><td class="c"><input class="ci ci6" type="number" value="0" oninput="c6()"></td><td class="c"><input class="ci ci6" type="number" value="0" oninput="c6()"></td><td class="c"><input class="ci ci6" type="number" value="0" oninput="c6()"></td></tr>
+<tr><td class="b">保証金</td><td class="c ichigo"><input class="ci ci6" type="number" value="180" oninput="c6()"></td><td class="c"><input class="ci ci6" type="number" value="180" oninput="c6()"></td><td class="c"><input class="ci ci6" type="number" value="180" oninput="c6()"></td><td class="c"><input class="ci ci6" type="number" value="180" oninput="c6()"></td><td class="c"><input class="ci ci6" type="number" value="180" oninput="c6()"></td></tr>
+<tr><td class="b">仲介手数料</td><td class="c ichigo"><input class="ci ci6" type="number" value="30" oninput="c6()"></td><td class="c"><input class="ci ci6" type="number" value="30" oninput="c6()"></td><td class="c"><input class="ci ci6" type="number" value="30" oninput="c6()"></td><td class="c"><input class="ci ci6" type="number" value="30" oninput="c6()"></td><td class="c"><input class="ci ci6" type="number" value="30" oninput="c6()"></td></tr>
+<tr class="cat"><td colspan="6">【内装・設備】</td></tr>
+<tr><td class="b">工事費</td><td class="c ichigo"><input class="ci ci6" type="number" value="350" oninput="c6()"></td><td class="c"><input class="ci ci6" type="number" value="350" oninput="c6()"></td><td class="c"><input class="ci ci6" type="number" value="350" oninput="c6()"></td><td class="c"><input class="ci ci6" type="number" value="350" oninput="c6()"></td><td class="c"><input class="ci ci6" type="number" value="350" oninput="c6()"></td></tr>
+<tr><td class="b">什器</td><td class="c ichigo"><input class="ci ci6" type="number" value="50" oninput="c6()"></td><td class="c"><input class="ci ci6" type="number" value="50" oninput="c6()"></td><td class="c"><input class="ci ci6" type="number" value="50" oninput="c6()"></td><td class="c"><input class="ci ci6" type="number" value="50" oninput="c6()"></td><td class="c"><input class="ci ci6" type="number" value="50" oninput="c6()"></td></tr>
+<tr class="cat"><td colspan="6">【その他】</td></tr>
+<tr><td class="b">古物商許可</td><td class="c ichigo"><input class="ci ci6" type="number" value="2" oninput="c6()"></td><td class="c"><input class="ci ci6" type="number" value="2" oninput="c6()"></td><td class="c"><input class="ci ci6" type="number" value="2" oninput="c6()"></td><td class="c"><input class="ci ci6" type="number" value="2" oninput="c6()"></td><td class="c"><input class="ci ci6" type="number" value="2" oninput="c6()"></td></tr>
+<tr><td class="b">運転資金</td><td class="c ichigo"><input class="ci ci6" type="number" value="300" oninput="c6()"></td><td class="c"><input class="ci ci6" type="number" value="300" oninput="c6()"></td><td class="c"><input class="ci ci6" type="number" value="300" oninput="c6()"></td><td class="c"><input class="ci ci6" type="number" value="300" oninput="c6()"></td><td class="c"><input class="ci ci6" type="number" value="300" oninput="c6()"></td></tr>
+<tr class="total"><td>合計</td><td class="c c6t" style="background:var(--primary)"></td><td class="c c6t"></td><td class="c c6t"></td><td class="c c6t"></td><td class="c c6t"></td></tr>
+<tr><td class="b">ICHIGOとの差額</td><td class="c ichigo c6d" style="font-weight:900"></td><td class="c c6d" style="font-weight:900"></td><td class="c c6d" style="font-weight:900"></td><td class="c c6d" style="font-weight:900"></td><td class="c c6d" style="font-weight:900"></td></tr>
+</table>
+<p class="note-sm">※万円単位で入力。合計・差額は¥表記で自動計算。</p>
+</div>
+
+<!-- P7 競合月次（入力可能＋自動計算） -->
+<div class="page" id="page-comp-monthly"><div class="ph"><div class="ph-icon"><i data-lucide="bar-chart-3"></i></div><div class="ph-text"><h2>競合比較 — 月次費用・収益</h2><p>数値を編集すると費用合計・営業利益・利益率を自動計算</p></div></div>
+<table class="dt" id="tbl-comp-monthly"><tr><th class="l" style="width:14%">費目</th><th style="background:var(--primary)">ICHIGO</th><th>買取大吉</th><th>おたからや</th><th>WAKABA</th><th>いくらや</th></tr>
+<tr class="cat"><td colspan="6">【売上・粗利】</td></tr>
+<tr><td class="b">月商</td><td class="c ichigo"><input class="ci c7r" type="number" value="800" oninput="c7()"></td><td class="c"><input class="ci c7r" type="number" value="800" oninput="c7()"></td><td class="c"><input class="ci c7r" type="number" value="800" oninput="c7()"></td><td class="c"><input class="ci c7r" type="number" value="800" oninput="c7()"></td><td class="c"><input class="ci c7r" type="number" value="800" oninput="c7()"></td></tr>
+<tr><td class="b">粗利率（%）</td><td class="c ichigo"><input class="ci c7g" type="number" value="35" oninput="c7()"></td><td class="c"><input class="ci c7g" type="number" value="57" oninput="c7()"></td><td class="c"><input class="ci c7g" type="number" value="35" oninput="c7()"></td><td class="c"><input class="ci c7g" type="number" value="35" oninput="c7()"></td><td class="c"><input class="ci c7g" type="number" value="40" oninput="c7()"></td></tr>
+<tr style="background:var(--primary-l)"><td class="b">粗利</td><td class="c c7gp" style="font-weight:900"></td><td class="c c7gp"></td><td class="c c7gp"></td><td class="c c7gp"></td><td class="c c7gp"></td></tr>
+<tr class="cat"><td colspan="6">【月次費用】</td></tr>
+<tr><td class="b">家賃</td><td class="c ichigo"><input class="ci c7c" type="number" value="30" oninput="c7()"></td><td class="c"><input class="ci c7c" type="number" value="30" oninput="c7()"></td><td class="c"><input class="ci c7c" type="number" value="30" oninput="c7()"></td><td class="c"><input class="ci c7c" type="number" value="30" oninput="c7()"></td><td class="c"><input class="ci c7c" type="number" value="30" oninput="c7()"></td></tr>
+<tr><td class="b">人件費（1名）</td><td class="c ichigo"><input class="ci c7c" type="number" value="35" oninput="c7()"></td><td class="c"><input class="ci c7c" type="number" value="35" oninput="c7()"></td><td class="c"><input class="ci c7c" type="number" value="35" oninput="c7()"></td><td class="c"><input class="ci c7c" type="number" value="35" oninput="c7()"></td><td class="c"><input class="ci c7c" type="number" value="35" oninput="c7()"></td></tr>
+<tr><td class="b">ロイヤリティ</td><td class="c ichigo"><input class="ci c7c" type="number" value="15" oninput="c7()"></td><td class="c"><input class="ci c7c" type="number" value="20" oninput="c7()"></td><td class="c"><input class="ci c7c" type="number" value="16.5" oninput="c7()"></td><td class="c"><input class="ci c7c" type="number" value="27.5" oninput="c7()"></td><td class="c"><input class="ci c7c" type="number" value="11" oninput="c7()"></td></tr>
+<tr><td class="b">SaaS利用料</td><td class="c ichigo"><input class="ci c7c" type="number" value="5" oninput="c7()"></td><td class="c"><input class="ci c7c" type="number" value="0" oninput="c7()"></td><td class="c"><input class="ci c7c" type="number" value="0" oninput="c7()"></td><td class="c"><input class="ci c7c" type="number" value="0" oninput="c7()"></td><td class="c"><input class="ci c7c" type="number" value="5.5" oninput="c7()"></td></tr>
+<tr><td class="b">雑費</td><td class="c ichigo"><input class="ci c7c" type="number" value="5" oninput="c7()"></td><td class="c"><input class="ci c7c" type="number" value="5" oninput="c7()"></td><td class="c"><input class="ci c7c" type="number" value="5" oninput="c7()"></td><td class="c"><input class="ci c7c" type="number" value="5" oninput="c7()"></td><td class="c"><input class="ci c7c" type="number" value="5" oninput="c7()"></td></tr>
+<tr class="sub"><td>費用合計</td><td class="c c7ct" style="background:var(--primary)!important"></td><td class="c c7ct"></td><td class="c c7ct"></td><td class="c c7ct"></td><td class="c c7ct"></td></tr>
+<tr class="hl"><td>営業利益</td><td class="c c7p"></td><td class="c c7p"></td><td class="c c7p"></td><td class="c c7p"></td><td class="c c7p"></td></tr>
+<tr><td class="b">営業利益率</td><td class="c ichigo c7m" style="font-weight:900"></td><td class="c c7m"></td><td class="c c7m"></td><td class="c c7m"></td><td class="c c7m"></td></tr>
+</table>
+<p class="note-sm">※万円単位で入力。粗利=月商×粗利率。営業利益=粗利−費用合計。ICHIGOはステップ制のため月商増で実質率が下がるメリットあり。</p>
+</div>
+
+<!-- P8 クリエイティブ戦略 -->
+<div class="page" id="page-creative"><div class="ph"><div class="ph-icon"><i data-lucide="palette"></i></div><div class="ph-text"><h2>クリエイティブ戦略</h2><p>LP・広告・ペルソナ — FC加盟者獲得のためのクリエイティブ設計</p></div></div>
+<div class="sec"><div class="sec-title"><i data-lucide="users"></i>ターゲットペルソナ</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:2px">
+<div class="persona-card"><div class="persona-avatar">👨‍💼</div><div class="persona-info"><h4>ペルソナA: 脱サラ検討層</h4><div class="persona-tags"><span>30〜45歳</span><span>男性</span><span>年収¥5M〜¥7M</span><span>会社員</span></div><p>現職に閉塞感。独立願望はあるが「何をやるか」が決まっていない。リスクの低さと手厚いサポートが決め手。</p></div></div>
+<div class="persona-card"><div class="persona-avatar">🏢</div><div class="persona-info"><h4>ペルソナB: 多角化オーナー</h4><div class="persona-tags"><span>35〜55歳</span><span>法人代表</span><span>既存事業あり</span><span>投資目的</span></div><p>飲食・不動産など既存事業を持つ経営者。新規収益源として買取ビジネスに関心。在庫リスクの低さと省人化が刺さる。</p></div></div>
+</div></div>
+<div class="sec"><div class="sec-title"><i data-lucide="filter"></i>獲得ファネル</div>
+<div class="funnel">
+  <div class="funnel-step" style="width:100%;background:linear-gradient(90deg,var(--primary),#2C5282);border-radius:8px 8px 0 0">認知（ポータル・SNS広告・SEO）<span class="fl">月間 imp 50,000〜</span></div>
+  <div class="funnel-arrow">▼</div>
+  <div class="funnel-step" style="width:85%;background:linear-gradient(90deg,#2C5282,#3D6B9E)">LP流入（CTR 1.5〜3%）<span class="fl">月 750〜1,500 visit</span></div>
+  <div class="funnel-arrow">▼</div>
+  <div class="funnel-step" style="width:70%;background:linear-gradient(90deg,#3D6B9E,#6B9ECF)">資料請求・説明会申込（CVR 3〜5%）<span class="fl">月 22〜75件</span></div>
+  <div class="funnel-arrow">▼</div>
+  <div class="funnel-step" style="width:55%;background:linear-gradient(90deg,var(--navy),var(--dark2));border-radius:0 0 8px 8px">面談→契約（成約率 10〜20%）<span class="fl">月 2〜15件</span></div>
+</div></div>
+<div class="sec"><div class="sec-title"><i data-lucide="layout"></i>LP構成 — ワイヤーフレーム</div>
+<div class="wire-frame">
+  <div class="wire-section"><div class="wire-num">1</div><div class="wire-content"><h4>FV（ファーストビュー）</h4><p>キャッチコピー + 加盟金¥2,000,000〜 + CTA「無料説明会」</p></div></div>
+  <div class="wire-section"><div class="wire-num">2</div><div class="wire-content"><h4>3つの強み</h4><p>①在庫リスク最小化 ②ステップ制ロイヤリティ ③SaaS+KPI管理</p></div></div>
+  <div class="wire-section"><div class="wire-num">3</div><div class="wire-content"><h4>収支シミュレーション</h4><p>月商¥8,000,000モデルのPL概要。営業利益¥1,900,000/月を視覚化</p></div></div>
+  <div class="wire-section"><div class="wire-num">4</div><div class="wire-content"><h4>オーナーの声</h4><p>開業オーナーのインタビュー動画・写真。信頼性担保</p></div></div>
+  <div class="wire-section"><div class="wire-num">5</div><div class="wire-content"><h4>開業の流れ</h4><p>問合せ→面談→物件探索→研修→開業（最短2ヶ月）</p></div></div>
+  <div class="wire-section"><div class="wire-num">6</div><div class="wire-content"><h4>FAQ</h4><p>「未経験でも？」「資金は？」「在庫は？」アコーディオン形式</p></div></div>
+  <div class="wire-section"><div class="wire-num">7</div><div class="wire-content"><h4>CTA（フッター）</h4><p>説明会予約 / 資料請求フォーム / 電話番号</p></div></div>
+</div>
+<p class="note-sm">※エントルピー一旦なし / SaaSデモアカウントは営業時使用</p></div>
+<div class="sec"><div class="sec-title"><i data-lucide="image"></i>広告クリエイティブ方針</div>
+<div class="image-board">
+  <div class="ib-card"><div class="ib-icon">📱</div><h4>SNS広告</h4><p>脱サラ成功ストーリー動画 / 「月収¥2,000,000の買取オーナー」訴求</p></div>
+  <div class="ib-card"><div class="ib-icon">🔍</div><h4>リスティング</h4><p>「買取 フランチャイズ」「独立 低リスク」等 / LP直結</p></div>
+  <div class="ib-card"><div class="ib-icon">🌐</div><h4>FCポータル</h4><p>マイナビ独立・FCリポート / 比較表で差別化</p></div>
+  <div class="ib-card"><div class="ib-icon">🎤</div><h4>説明会</h4><p>月2回（オン+オフ）/ SaaSデモ実演</p></div>
+  <div class="ib-card"><div class="ib-icon">🤝</div><h4>リファラル</h4><p>既存オーナー紹介 / 成約時¥200,000報酬</p></div>
+  <div class="ib-card"><div class="ib-icon">⭐</div><h4>広告塔</h4><p>松崎しげる案 / LP・動画出演 / 予算要確認</p></div>
+</div></div>
+<div class="sec"><div class="sec-title"><i data-lucide="gift"></i>0次募集</div><div class="cards"><div class="card"><div class="card-head"><i data-lucide="compass"></i><h3>方針</h3></div><p>加盟金0にしない（価値・本気度が落ちる）。代わりにオプション費用カット</p></div><div class="card"><div class="card-head"><i data-lucide="ticket"></i><h3>特典候補</h3></div><p>SaaS半年無料 / コールセンター無料 / 物件探索費カット / 中筋さん裁量</p></div></div></div>
+<div class="memo-box"><div class="memo-head"><i data-lucide="message-square-plus"></i><span>メモ → 議事録に追加</span></div><div class="memo-row"><textarea id="memo-cr" placeholder="メモ..."></textarea><button class="memo-btn" onclick="addM('クリエイティブ','memo-cr')"><i data-lucide="plus"></i>追加</button></div></div></div>
+
+<!-- P9 議事録 -->
+<div class="page" id="page-minutes"><div class="ph"><div class="ph-icon"><i data-lucide="clipboard-list"></i></div><div class="ph-text"><h2>議事録</h2><p>各ページの「追加」ボタンで蓄積</p></div></div><div id="ml"><div class="minutes-empty">まだメモがありません。各ページの「追加」ボタンを押してください。</div></div><div style="margin-top:18px;display:flex;gap:12px"><button class="export-btn" onclick="expM()"><i data-lucide="copy" style="width:16px;height:16px"></i>テキストをコピー</button><button class="export-btn" onclick="clrM()" style="background:var(--accent)"><i data-lucide="trash-2" style="width:16px;height:16px"></i>全削除</button></div></div>
+
+</div>
+<script>
+// Hamburger menu
+const sidebar=document.getElementById('sidebar'),ham=document.getElementById('hamburger'),ov=document.getElementById('overlay');
+function toggleMenu(){sidebar.classList.toggle('open');ov.classList.toggle('show')}
+ham.addEventListener('click',toggleMenu);
+ov.addEventListener('click',toggleMenu);
+
+document.querySelectorAll('#nav a').forEach(a=>{a.addEventListener('click',e=>{e.preventDefault();document.querySelectorAll('#nav a').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));a.classList.add('active');document.getElementById('page-'+a.dataset.page).classList.add('active');if(sidebar.classList.contains('open'))toggleMenu();window.scrollTo(0,0)})});
+
+// ¥ formatter: 万円 → ¥ format
+const yen=n=>'¥'+Math.round(n*10000).toLocaleString();
+const yenM=n=>yen(n);
+
+// inputの値を¥表記にフォーマット（.mc=円単位、それ以外=万円単位）
+function fmtInput(el){
+  const v=parseFloat(el.dataset.raw);
+  if(isNaN(v)){el.value='¥0';return}
+  if(el.classList.contains('mc')){
+    el.value='¥'+Math.round(v).toLocaleString();
+  } else {
+    el.value='¥'+Math.round(v*10000).toLocaleString();
+  }
+}
+function unfmtInput(el){
+  const r=el.dataset.raw;
+  if(r!==undefined) el.value=r;
+}
+function getVal(el){
+  return parseFloat(el.dataset.raw)||0;
+}
+function initInputs(){
+  document.querySelectorAll('input.ci').forEach(el=>{
+    el.dataset.raw=el.value;
+    el.setAttribute('type','text');
+    el.setAttribute('inputmode','decimal');
+    el.removeAttribute('oninput');
+    el.removeAttribute('onchange');
+    fmtInput(el);
+    el.addEventListener('focus',()=>{unfmtInput(el);el.select()});
+    el.addEventListener('blur',()=>{
+      const v=parseFloat(el.value);
+      if(!isNaN(v))el.dataset.raw=v;
+      fmtInput(el);
+    });
+    el.addEventListener('input',()=>{
+      const v=parseFloat(el.value);
+      if(!isNaN(v))el.dataset.raw=v;
+      // Trigger recalc based on input class
+      if(el.classList.contains('ci6')) c6();
+      else if(el.classList.contains('c7r')||el.classList.contains('c7g')||el.classList.contains('c7c')) c7();
+      else if(el.classList.contains('mk')||el.classList.contains('mc')) mC();
+      else if(el.classList.contains('hc')) hC();
+      else sC();
+    });
+  });
+  // Keep toggles working
+  document.querySelectorAll('input[type="checkbox"]').forEach(el=>{
+    el.addEventListener('change',()=>sC());
+  });
+}
+
+function updateOptVisual(){
+  document.getElementById('opt-call').classList.toggle('off',!document.getElementById('tog-call').checked);
+  document.getElementById('opt-recycle').classList.toggle('off',!document.getElementById('tog-recycle').checked);
+}
+
+function sC(){
+  updateOptVisual();
+  const rv=[0,1,2].map(i=>getVal(document.getElementById('r'+i)));
+  const gm=[0,1,2].map(i=>getVal(document.getElementById('g'+i)));
+  const gp=rv.map((r,i)=>r*gm[i]/100);
+  [0,1,2].forEach(i=>{document.getElementById('gp'+i).textContent=yen(gp[i])});
+  const ry=rv.map(r=>r<=1000?15:(r<=1500?20:25));
+  [0,1,2].forEach(i=>{document.getElementById('ry'+i).textContent=yen(ry[i])});
+  [0,1,2].forEach(i=>{
+    const rent=getVal(document.getElementById('rent'+i));
+    const caf=getVal(document.getElementById('caf'+i));
+    document.getElementById('rentT'+i).textContent=yen(rent+caf);
+  });
+  let cs=[0,0,0];
+  document.getElementById('tbl-fixed').querySelectorAll('tr').forEach(row=>{
+    const inps=row.querySelectorAll('input.sc');
+    if(inps.length===3) for(let i=0;i<3;i++) cs[i]+=getVal(inps[i]);
+  });
+  document.getElementById('tbl-variable').querySelectorAll('tr').forEach(row=>{
+    const inps=row.querySelectorAll('input.sc');
+    if(inps.length===3) for(let i=0;i<3;i++) cs[i]+=getVal(inps[i]);
+  });
+  cs=cs.map((c,i)=>c+ry[i]);
+  if(document.getElementById('tog-call').checked){
+    const ocs=document.querySelectorAll('input.oc');
+    for(let i=0;i<3;i++) cs[i]+=getVal(ocs[i]);
+  }
+  if(document.getElementById('tog-recycle').checked){
+    const ors=document.querySelectorAll('input.or');
+    for(let i=0;i<3;i++) cs[i]+=getVal(ors[i]);
+  }
+  [0,1,2].forEach(i=>{document.getElementById('tc'+i).textContent=yen(cs[i])});
+  const pr=gp.map((g,i)=>g-cs[i]);
+  [0,1,2].forEach(i=>{const el=document.getElementById('sp'+i);el.textContent=yen(pr[i]);el.className='ct '+(pr[i]>=0?'pos':'neg')});
+  [0,1,2].forEach(i=>{document.getElementById('sa'+i).textContent=yen(pr[i]*12)});
+  [0,1,2].forEach(i=>{document.getElementById('sm'+i).textContent=rv[i]>0?(pr[i]/rv[i]*100).toFixed(1)+'%':'-'});
+  const rentMid=getVal(document.getElementById('rent1'));
+  const cafMid=getVal(document.getElementById('caf1'));
+  const depMonths=parseInt(document.getElementById('dep-months').value)||0;
+  const depVal=(rentMid+cafMid)*depMonths;
+  document.getElementById('dep-val').textContent=yen(depVal);
+  let it=depVal;
+  document.querySelectorAll('input.si').forEach(inp=>{it+=getVal(inp)});
+  document.getElementById('itot').textContent=yen(it);
+  [0,1,2].forEach(i=>{const el=document.getElementById('pb'+i);if(pr[i]>0){el.textContent=(it/pr[i]).toFixed(1)+'ヶ月';el.style.color='var(--accent)'}else{el.textContent='回収不可';el.style.color='var(--accent)'}});
+}
+
+function hC(){
+  const ns=[5,10,20,30,50];
+  const r1=document.querySelectorAll('.hr1'),r2=document.querySelectorAll('.hr2'),r3=document.querySelectorAll('.hr3'),r4=document.querySelectorAll('.hr4'),r5=document.querySelectorAll('.hr5'),rt=document.querySelectorAll('.hrt');
+  ns.forEach((n,i)=>{const a=n*15,b=n*5,c=Math.round(n*3*.7),d=Math.round(n*10*.5),e=n*5;
+    r1[i].textContent=yen(a);r2[i].textContent=yen(b);r3[i].textContent=yen(c);r4[i].textContent=yen(d);r5[i].textContent=yen(e);
+    rt[i].textContent=yen(a+b+c+d+e);rt[i].dataset.raw=a+b+c+d+e;
+  });
+  const ci=document.querySelectorAll('input.hc'),ct=document.querySelectorAll('.hct'),hp=document.querySelectorAll('.hp'),ha=document.querySelectorAll('.ha');
+  for(let i=0;i<5;i++){let s=0;for(let j=0;j<6;j++)s+=getVal(ci[j*5+i]);
+    ct[i].textContent=yen(s);
+    const rev=+(rt[i].dataset.raw)||0;const p=rev-s;
+    hp[i].textContent=yen(p);hp[i].className='ct '+(p>=0?'pos':'neg');
+    ha[i].textContent=yen(p*12);ha[i].className='cv '+(p>=0?'pos':'neg');
+  }
+}
+
+function mC(){
+  const bs=document.querySelectorAll('input.mk'),cs=document.querySelectorAll('input.mc'),as=document.querySelectorAll('.ma');
+  let tb=0,ta=0;
+  bs.forEach((b,i)=>{const bv=getVal(b),cv=getVal(cs[i])||1,a=Math.round(bv*10000/cv);
+    as[i].textContent=a.toLocaleString()+'件';tb+=bv;ta+=a});
+  document.getElementById('mtb').textContent=yen(tb);
+  document.getElementById('mta').textContent=ta.toLocaleString()+'件';
+}
+
+let mins=[];
+function addM(pg,id){const ta=document.getElementById(id);const t=ta.value.trim();if(!t)return;const now=new Date();const tm=now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0');mins.push({pg,t,tm});ta.value='';rM();lucide.createIcons()}
+function rM(){const l=document.getElementById('ml');if(!mins.length){l.innerHTML='<div class="minutes-empty">まだメモがありません</div>';return}l.innerHTML=mins.map(m=>`<div class="minutes-item"><div class="mi-meta"><div class="mi-page">${m.pg}</div><div class="mi-time">${m.tm}</div></div><div class="mi-text">${m.t}</div></div>`).join('')}
+function expM(){if(!mins.length){alert('議事録がありません');return}const t=mins.map(m=>`[${m.tm}] ${m.pg}\n${m.t}`).join('\n\n');navigator.clipboard.writeText(t).then(()=>alert('コピーしました！')).catch(()=>{const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);alert('コピーしました！')})}
+function clrM(){if(confirm('全削除しますか？')){mins=[];rM()}}
+
+
+// P6 競合初期 自動計算
+function c6(){
+  const inps=document.querySelectorAll('input.ci6');
+  const cols=5,rows=inps.length/cols;
+  const totals=[0,0,0,0,0];
+  for(let r=0;r<rows;r++) for(let c=0;c<cols;c++) totals[c]+=getVal(inps[r*cols+c]);
+  const tds=document.querySelectorAll('.c6t');
+  const dds=document.querySelectorAll('.c6d');
+  tds.forEach((td,i)=>{td.textContent=yen(totals[i])});
+  dds.forEach((td,i)=>{
+    if(i===0){td.textContent='—';return}
+    const diff=totals[i]-totals[0];
+    td.textContent=(diff>=0?'+':'')+yen(diff);
+    td.style.color=diff>0?'var(--accent)':diff<0?'var(--green)':'var(--black)';
+  });
+}
+
+// P7 競合月次 自動計算
+function c7(){
+  const revs=document.querySelectorAll('input.c7r');
+  const gms=document.querySelectorAll('input.c7g');
+  const costs=document.querySelectorAll('input.c7c');
+  const gps=document.querySelectorAll('.c7gp');
+  const cts=document.querySelectorAll('.c7ct');
+  const prs=document.querySelectorAll('.c7p');
+  const mgs=document.querySelectorAll('.c7m');
+  for(let i=0;i<5;i++){
+    const rev=getVal(revs[i]);
+    const gm=getVal(gms[i]);
+    const gp=rev*gm/100;
+    gps[i].textContent=yen(gp);
+    let cost=0;
+    for(let j=0;j<5;j++) cost+=getVal(costs[j*5+i]);
+    cts[i].textContent=yen(cost);
+    const profit=gp-cost;
+    prs[i].textContent=yen(profit);
+    mgs[i].textContent=rev>0?(profit/rev*100).toFixed(1)+'%':'—';
+  }
+}
+
+// === localStorage 自動保存・復元 ===
+const STORAGE_KEY='ichigo_fc_v4_data';
+
+function saveAll(){
+  const data={};
+  document.querySelectorAll('input.ci').forEach((el,i)=>{
+    data['ci_'+i]=el.dataset.raw||el.value;
+  });
+  // dep-months（ciクラスなし）
+  const dm=document.getElementById('dep-months');
+  if(dm) data['dep-months']=dm.value;
+  // checkboxes
+  const tc=document.getElementById('tog-call');
+  const tr=document.getElementById('tog-recycle');
+  if(tc) data['tog-call']=tc.checked;
+  if(tr) data['tog-recycle']=tr.checked;
+  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(data))}catch(e){}
+}
+
+function loadAll(){
+  try{
+    const raw=localStorage.getItem(STORAGE_KEY);
+    if(!raw) return false;
+    const data=JSON.parse(raw);
+    document.querySelectorAll('input.ci').forEach((el,i)=>{
+      const key='ci_'+i;
+      if(data[key]!==undefined){
+        el.value=data[key];
+        el.dataset.raw=data[key];
+      }
+    });
+    const dm=document.getElementById('dep-months');
+    if(dm && data['dep-months']!==undefined) dm.value=data['dep-months'];
+    const tc=document.getElementById('tog-call');
+    const tr=document.getElementById('tog-recycle');
+    if(tc && data['tog-call']!==undefined) tc.checked=data['tog-call'];
+    if(tr && data['tog-recycle']!==undefined) tr.checked=data['tog-recycle'];
+    return true;
+  }catch(e){return false}
+}
+
+// 復元→初期化→計算
+loadAll();
+initInputs();
+
+// saveをblur/changeに追加
+document.querySelectorAll('input.ci').forEach(el=>{
+  el.addEventListener('blur',()=>saveAll());
+});
+document.getElementById('dep-months').addEventListener('input',()=>saveAll());
+document.querySelectorAll('input[type="checkbox"]').forEach(el=>{
+  el.addEventListener('change',()=>saveAll());
+});
+
+try{sC()}catch(e){console.warn('sC init:',e)}
+try{hC()}catch(e){console.warn('hC init:',e)}
+try{mC()}catch(e){console.warn('mC init:',e)}
+try{c6()}catch(e){console.warn('c6 init:',e)}
+try{c7()}catch(e){console.warn('c7 init:',e)}
+try{lucide.createIcons()}catch(e){console.warn('lucide:',e)}
+</script>
+</body>
+</html>
